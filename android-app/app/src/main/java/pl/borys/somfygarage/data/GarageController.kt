@@ -36,6 +36,7 @@ class GarageController(
 
     fun open(onFeedback: ((String) -> Unit)? = null) {
         val retryAfterDelay = sessionStore.isRetryOpenAfterDelay()
+        val delaySeconds = sessionStore.getRetryDelaySeconds()
         activeJob?.cancel()
         activeJob = scope.launch {
             try {
@@ -65,15 +66,15 @@ class GarageController(
                     isBusy = true,
                 )
                 apiClient.sendCommand("open")
-                onFeedback?.invoke("Otwórz (1/2) wysłane — ponowię za 8s")
+                onFeedback?.invoke("Otwórz (1/2) wysłane — ponowię za ${delaySeconds}s")
 
                 _uiState.value = GarageUiState(
-                    openSubtitle = "Ponowię za 8s...",
+                    openSubtitle = "Ponowię za ${delaySeconds}s...",
                     closeSubtitle = "Zamknij (anuluje retry)",
-                    statusBanner = "Oczekuję 8s przed ponowieniem...",
+                    statusBanner = "Oczekuję ${delaySeconds}s przed ponowieniem...",
                     isBusy = true,
                 )
-                delay(OPEN_RETRY_DELAY_MS)
+                delay(delaySeconds * 1_000L)
 
                 _uiState.value = GarageUiState(
                     openSubtitle = "Ponawiam (2/2)...",
@@ -87,7 +88,7 @@ class GarageController(
                 _uiState.value = GarageUiState(
                     openSubtitle = "Wysłano x2 (OK)",
                     closeSubtitle = "Zamknij bramę",
-                    statusBanner = "Wysłano Otwórz (1/2 + po 8s 2/2)",
+                    statusBanner = "Wysłano Otwórz (1/2 + po ${delaySeconds}s 2/2)",
                     isBusy = false,
                 )
             } catch (e: CancellationException) {
@@ -148,13 +149,10 @@ class GarageController(
 
     private fun defaultOpenSubtitle(): String {
         return if (sessionStore.isRetryOpenAfterDelay()) {
-            "Wyśle 2x (od razu + po 8s)"
+            val delaySeconds = sessionStore.getRetryDelaySeconds()
+            "Wyśle 2x (od razu + po ${delaySeconds}s)"
         } else {
             "Otwórz bramę"
         }
-    }
-
-    companion object {
-        const val OPEN_RETRY_DELAY_MS = 8_000L
     }
 }

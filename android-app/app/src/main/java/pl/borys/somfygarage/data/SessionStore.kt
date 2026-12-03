@@ -79,26 +79,49 @@ class SessionStore(context: Context) {
     }
 
     @Synchronized
-    fun clearSession() {
-        val retrySetting = isRetryOpenAfterDelay()
+    fun getRetryDelaySeconds(): Int {
+        return prefs.getInt(KEY_RETRY_DELAY_SECONDS, DEFAULT_RETRY_DELAY_SECONDS)
+            .coerceIn(MIN_RETRY_DELAY_SECONDS, MAX_RETRY_DELAY_SECONDS)
+    }
+
+    @Synchronized
+    fun setRetryDelaySeconds(seconds: Int) {
         prefs.edit()
-            .clear()
-            .putBoolean(KEY_RETRY_OPEN_DELAY, retrySetting)
+            .putInt(
+                KEY_RETRY_DELAY_SECONDS,
+                seconds.coerceIn(MIN_RETRY_DELAY_SECONDS, MAX_RETRY_DELAY_SECONDS),
+            )
             .apply()
     }
 
-    private companion object {
-        const val PREFS_NAME = "somfy_garage_session"
-        const val KEY_REFRESH_TOKEN = "refresh_token"
-        const val KEY_SITE_OID = "site_oid"
-        const val KEY_REGION = "region"
-        const val KEY_ENDPOINT = "endpoint"
-        const val KEY_GATEWAY_ID = "gateway_id"
-        const val KEY_ACCESS_TOKEN = "access_token"
-        const val KEY_ACCESS_EXPIRES_AT = "access_expires_at"
-        const val KEY_DEVICE_URL = "device_url"
-        const val KEY_DEVICE_LABEL = "device_label"
-        const val KEY_RETRY_OPEN_DELAY = "retry_open_delay"
-        const val KEY_LEGACY_RETRY_OPEN_4S = "retry_open_4s"
+    @Synchronized
+    fun clearSession() {
+        val retryEnabled = isRetryOpenAfterDelay()
+        val retryDelaySec = getRetryDelaySeconds()
+        prefs.edit()
+            .clear()
+            .putBoolean(KEY_RETRY_OPEN_DELAY, retryEnabled)
+            .putInt(KEY_RETRY_DELAY_SECONDS, retryDelaySec)
+            .apply()
+    }
+
+    companion object {
+        const val MIN_RETRY_DELAY_SECONDS = 1
+        const val MAX_RETRY_DELAY_SECONDS = 60
+        const val DEFAULT_RETRY_DELAY_SECONDS = 8
+
+        private const val PREFS_NAME = "somfy_garage_session"
+        private const val KEY_REFRESH_TOKEN = "refresh_token"
+        private const val KEY_SITE_OID = "site_oid"
+        private const val KEY_REGION = "region"
+        private const val KEY_ENDPOINT = "endpoint"
+        private const val KEY_GATEWAY_ID = "gateway_id"
+        private const val KEY_ACCESS_TOKEN = "access_token"
+        private const val KEY_ACCESS_EXPIRES_AT = "access_expires_at"
+        private const val KEY_DEVICE_URL = "device_url"
+        private const val KEY_DEVICE_LABEL = "device_label"
+        private const val KEY_RETRY_OPEN_DELAY = "retry_open_delay"
+        private const val KEY_LEGACY_RETRY_OPEN_4S = "retry_open_4s"
+        private const val KEY_RETRY_DELAY_SECONDS = "retry_delay_seconds"
     }
 }

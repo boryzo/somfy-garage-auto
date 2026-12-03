@@ -21,8 +21,8 @@ android {
         targetSdk = 36
         versionCode = (project.findProperty("versionCode")?.toString()?.toIntOrNull())
             ?: System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.plus(10)
-            ?: 5
-        versionName = "1.4"
+            ?: 6
+        versionName = "1.5"
     }
 
     signingConfigs {

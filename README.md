@@ -9,7 +9,7 @@ Minimalistyczne sterowanie bramą garażową Somfy (Connectivity Kit / TaHoma pr
 - Dwa duże przyciski w Android Auto: **OTWÓRZ** i **ZAMKNIJ**.
 - Opcjonalne ponowienie otwierania w ustawieniach aplikacji na telefonie:
   - **Domyślnie wyłączone (`1×`)**: kliknięcie **OTWÓRZ** wysyła komendę `open` jeden raz.
-  - **Po włączeniu (`2×`)**: wysyła `open`, czeka 8 sekund i wysyła `open` drugi raz (kliknięcie **ZAMKNIJ** anuluje oczekujące ponowienie).
+  - **Po włączeniu (`2×`)**: wysyła `open`, czeka ustawiony czas (domyślnie 8 s, konfigurowalne 1–60 s na ekranie telefonu) i wysyła `open` drugi raz (kliknięcie **ZAMKNIJ** anuluje oczekujące ponowienie).
 
 ## Budowanie lokalnie
 ```bash

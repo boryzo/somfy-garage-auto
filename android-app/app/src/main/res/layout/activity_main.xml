@@ -91,13 +91,47 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Ponów otwieranie po 8s (wyślij 2×)"
+                android:text="Ponów otwieranie automatycznie (wyślij 2×)"
                 android:textSize="15sp" />
+
+            <LinearLayout
+                android:id="@+id/retryDelayRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingVertical="4dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Opóźnienie ponowienia (1–60 s):"
+                    android:textSize="14sp" />
+
+                <EditText
+                    android:id="@+id/retryDelayInput"
+                    android:layout_width="72dp"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:text="8"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="6dp"
+                    android:text="sek."
+                    android:textSize="14sp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Domyślnie wyłączone (1×). Włącz, jeśli Twoja brama czasem zacina się przy otwieraniu."
+                android:text="Domyślnie wyłączone (1×). Włącz i ustaw czas (np. 5 lub 10 s), jeśli brama zacina się przy otwieraniu."
                 android:textSize="13sp"
                 android:alpha="0.75"
                 android:paddingBottom="8dp" />

@@ -1,6 +1,8 @@
 package pl.borys.somfygarage
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -17,6 +19,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import pl.borys.somfygarage.data.SessionStore
 import pl.borys.somfygarage.data.SomfyDevice
 
 class MainActivity : AppCompatActivity() {
@@ -31,6 +34,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var openButton: Button
     private lateinit var closeButton: Button
     private lateinit var retryOpenSwitch: SwitchMaterial
+    private lateinit var retryDelayRow: LinearLayout
+    private lateinit var retryDelayInput: EditText
     private lateinit var refreshDevicesButton: Button
     private lateinit var logoutButton: Button
     private lateinit var statusText: TextView
@@ -52,6 +57,8 @@ class MainActivity : AppCompatActivity() {
         openButton = findViewById(R.id.openButton)
         closeButton = findViewById(R.id.closeButton)
         retryOpenSwitch = findViewById(R.id.retryOpenSwitch)
+        retryDelayRow = findViewById(R.id.retryDelayRow)
+        retryDelayInput = findViewById(R.id.retryDelayInput)
         refreshDevicesButton = findViewById(R.id.refreshDevicesButton)
         logoutButton = findViewById(R.id.logoutButton)
         statusText = findViewById(R.id.statusText)
@@ -67,13 +74,34 @@ class MainActivity : AppCompatActivity() {
             statusText.text = "Wylogowano."
         }
 
-        retryOpenSwitch.isChecked = app.sessionStore.isRetryOpenAfterDelay()
-        updateOpenButtonLabel(retryOpenSwitch.isChecked)
+        val retryEnabled = app.sessionStore.isRetryOpenAfterDelay()
+        val retrySeconds = app.sessionStore.getRetryDelaySeconds()
+        retryOpenSwitch.isChecked = retryEnabled
+        retryDelayInput.setText(retrySeconds.toString())
+        retryDelayRow.visibility = if (retryEnabled) View.VISIBLE else View.GONE
+        updateOpenButtonLabel(retryEnabled, retrySeconds)
+
         retryOpenSwitch.setOnCheckedChangeListener { _, isChecked ->
             app.sessionStore.setRetryOpenAfterDelay(isChecked)
+            retryDelayRow.visibility = if (isChecked) View.VISIBLE else View.GONE
             app.garageController.refreshIdleState()
-            updateOpenButtonLabel(isChecked)
+            updateOpenButtonLabel(isChecked, app.sessionStore.getRetryDelaySeconds())
         }
+
+        retryDelayInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val parsed = s?.toString()?.toIntOrNull() ?: return
+                val clamped = parsed.coerceIn(
+                    SessionStore.MIN_RETRY_DELAY_SECONDS,
+                    SessionStore.MAX_RETRY_DELAY_SECONDS,
+                )
+                app.sessionStore.setRetryDelaySeconds(clamped)
+                app.garageController.refreshIdleState()
+                updateOpenButtonLabel(retryOpenSwitch.isChecked, clamped)
+            }
+        })
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -88,9 +116,9 @@ class MainActivity : AppCompatActivity() {
         renderSessionState()
     }
 
-    private fun updateOpenButtonLabel(retryAfterDelay: Boolean) {
-        openButton.text = if (retryAfterDelay) {
-            "OTWÓRZ (2×: teraz + za 8s)"
+    private fun updateOpenButtonLabel(retryEnabled: Boolean, delaySeconds: Int) {
+        openButton.text = if (retryEnabled) {
+            "OTWÓRZ (2×: teraz + za ${delaySeconds}s)"
         } else {
             "OTWÓRZ"
         }
