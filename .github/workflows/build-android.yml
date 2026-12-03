@@ -1,4 +1,4 @@
-name: Build Android Auto App
+name: Build & Deploy Android Auto App
 
 on:
   push:
@@ -7,6 +7,15 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      play_status:
+        description: "Status wydania w Google Play (completed lub draft)"
+        required: false
+        default: "completed"
+        type: choice
+        options:
+          - completed
+          - draft
 
 jobs:
   build:
@@ -46,7 +55,7 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
           else
-            echo "Brak sekretu KEYSTORE_BASE64 — buduję bez podpisu release (debug APK jest podpisany domyślnie)."
+            echo "Brak sekretu KEYSTORE_BASE64 — buduję bez podpisu release."
           fi
 
       - name: Build Debug & Release APK and AAB
@@ -69,3 +78,27 @@ jobs:
         with:
           name: BramaSomfy-release-aab
           path: android-app/app/build/outputs/bundle/release/*.aab
+
+      - name: Check Google Play deploy secrets
+        id: check_play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ] && [ -n "$KEYSTORE_BASE64" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy AAB to Google Play Internal Testing
+        if: steps.check_play.outputs.enabled == 'true'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: pl.borys.somfygarage
+          releaseFiles: android-app/app/build/outputs/bundle/release/*.aab
+          track: internal
+          status: ${{ github.event.inputs.play_status || 'completed' }}
+          inAppUpdatePriority: 0

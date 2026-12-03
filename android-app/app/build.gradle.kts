@@ -19,8 +19,10 @@ android {
         applicationId = "pl.borys.somfygarage"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.3"
+        versionCode = (project.findProperty("versionCode")?.toString()?.toIntOrNull())
+            ?: System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.plus(10)
+            ?: 5
+        versionName = "1.4"
     }
 
     signingConfigs {

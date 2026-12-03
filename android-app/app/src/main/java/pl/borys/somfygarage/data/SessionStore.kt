@@ -63,19 +63,27 @@ class SessionStore(context: Context) {
     }
 
     @Synchronized
-    fun isRetryOpenAfter4s(): Boolean = prefs.getBoolean(KEY_RETRY_OPEN_4S, false)
+    fun isRetryOpenAfterDelay(): Boolean {
+        if (prefs.contains(KEY_RETRY_OPEN_DELAY)) {
+            return prefs.getBoolean(KEY_RETRY_OPEN_DELAY, false)
+        }
+        return prefs.getBoolean(KEY_LEGACY_RETRY_OPEN_4S, false)
+    }
 
     @Synchronized
-    fun setRetryOpenAfter4s(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_RETRY_OPEN_4S, enabled).apply()
+    fun setRetryOpenAfterDelay(enabled: Boolean) {
+        prefs.edit()
+            .putBoolean(KEY_RETRY_OPEN_DELAY, enabled)
+            .remove(KEY_LEGACY_RETRY_OPEN_4S)
+            .apply()
     }
 
     @Synchronized
     fun clearSession() {
-        val retrySetting = isRetryOpenAfter4s()
+        val retrySetting = isRetryOpenAfterDelay()
         prefs.edit()
             .clear()
-            .putBoolean(KEY_RETRY_OPEN_4S, retrySetting)
+            .putBoolean(KEY_RETRY_OPEN_DELAY, retrySetting)
             .apply()
     }
 
@@ -90,6 +98,7 @@ class SessionStore(context: Context) {
         const val KEY_ACCESS_EXPIRES_AT = "access_expires_at"
         const val KEY_DEVICE_URL = "device_url"
         const val KEY_DEVICE_LABEL = "device_label"
-        const val KEY_RETRY_OPEN_4S = "retry_open_4s"
+        const val KEY_RETRY_OPEN_DELAY = "retry_open_delay"
+        const val KEY_LEGACY_RETRY_OPEN_4S = "retry_open_4s"
     }
 }

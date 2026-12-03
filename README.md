@@ -9,7 +9,7 @@ Minimalistyczne sterowanie bramą garażową Somfy (Connectivity Kit / TaHoma pr
 - Dwa duże przyciski w Android Auto: **OTWÓRZ** i **ZAMKNIJ**.
 - Opcjonalne ponowienie otwierania w ustawieniach aplikacji na telefonie:
   - **Domyślnie wyłączone (`1×`)**: kliknięcie **OTWÓRZ** wysyła komendę `open` jeden raz.
-  - **Po włączeniu (`2×`)**: wysyła `open`, czeka 4 sekundy i wysyła `open` drugi raz (kliknięcie **ZAMKNIJ** anuluje oczekujące ponowienie).
+  - **Po włączeniu (`2×`)**: wysyła `open`, czeka 8 sekund i wysyła `open` drugi raz (kliknięcie **ZAMKNIJ** anuluje oczekujące ponowienie).
 
 ## Budowanie lokalnie
 ```bash
@@ -17,11 +17,14 @@ cd android-app
 ./gradlew assembleDebug assembleRelease bundleRelease
 ```
 
-## Artefakty w GitHub Actions
-Workflow `.github/workflows/build-android.yml` automatycznie buduje paczki i publikuje artefakty (`BramaSomfy-debug-apk`, `BramaSomfy-release-apk`, `BramaSomfy-release-aab`) w zakładce **Actions** przy każdym pushu.
+## Artefakty i automatyczny deploy do Google Play (GitHub Actions)
+Workflow `.github/workflows/build-android.yml` przy każdym pushu na `main` buduje i publikuje artefakty (`BramaSomfy-debug-apk`, `BramaSomfy-release-apk`, `BramaSomfy-release-aab`) w zakładce **Actions**, a po skonfigurowaniu sekretów automatycznie wysyła podpisany plik `.aab` na ścieżkę **Testy wewnętrzne (`internal`)** w Google Play Console.
 
-Opcjonalnie do podpisanych wydań w CI można dodać w **Settings → Secrets and variables → Actions**:
-- `KEYSTORE_BASE64`
-- `KEYSTORE_PASSWORD`
-- `KEY_ALIAS`
-- `KEY_PASSWORD`
+Wymagane sekrety w **Settings → Secrets and variables → Actions**:
+1. Podpis release (ten sam klucz, którym podpisano pierwsze `.aab` w Play Console):
+   - `KEYSTORE_BASE64` (`base64 -i android-app/keystore/somfy-release.jks | pbcopy`)
+   - `KEYSTORE_PASSWORD`
+   - `KEY_ALIAS`
+   - `KEY_PASSWORD`
+2. Dostęp do Google Play Developer API:
+   - `PLAY_SERVICE_ACCOUNT_JSON` (zawartość pliku JSON konta usługi z Google Cloud z włączonym *Google Play Android Developer API*, zaproszonego w Play Console w **Użytkownicy i uprawnienia** z uprawnieniami do wydań w testach).

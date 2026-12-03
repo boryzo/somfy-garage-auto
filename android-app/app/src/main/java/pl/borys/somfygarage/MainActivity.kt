@@ -67,10 +67,10 @@ class MainActivity : AppCompatActivity() {
             statusText.text = "Wylogowano."
         }
 
-        retryOpenSwitch.isChecked = app.sessionStore.isRetryOpenAfter4s()
+        retryOpenSwitch.isChecked = app.sessionStore.isRetryOpenAfterDelay()
         updateOpenButtonLabel(retryOpenSwitch.isChecked)
         retryOpenSwitch.setOnCheckedChangeListener { _, isChecked ->
-            app.sessionStore.setRetryOpenAfter4s(isChecked)
+            app.sessionStore.setRetryOpenAfterDelay(isChecked)
             app.garageController.refreshIdleState()
             updateOpenButtonLabel(isChecked)
         }
@@ -88,9 +88,9 @@ class MainActivity : AppCompatActivity() {
         renderSessionState()
     }
 
-    private fun updateOpenButtonLabel(retryAfter4s: Boolean) {
-        openButton.text = if (retryAfter4s) {
-            "OTWÓRZ (2×: teraz + za 4s)"
+    private fun updateOpenButtonLabel(retryAfterDelay: Boolean) {
+        openButton.text = if (retryAfterDelay) {
+            "OTWÓRZ (2×: teraz + za 8s)"
         } else {
             "OTWÓRZ"
         }

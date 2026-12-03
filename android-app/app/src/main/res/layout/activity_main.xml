@@ -91,7 +91,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Ponów otwieranie po 4s (wyślij 2×)"
+                android:text="Ponów otwieranie po 8s (wyślij 2×)"
                 android:textSize="15sp" />
 
             <TextView
