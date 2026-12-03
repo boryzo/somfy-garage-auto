@@ -13,14 +13,14 @@ if (keystorePropsFile.exists()) {
 
 android {
     namespace = "pl.borys.somfygarage"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "pl.borys.somfygarage"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 3
-        versionName = "1.2"
+        targetSdk = 36
+        versionCode = 4
+        versionName = "1.3"
     }
 
     signingConfigs {
